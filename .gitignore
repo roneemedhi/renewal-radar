@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+*secret*
+node_modules/
+dist/
+.DS_Store

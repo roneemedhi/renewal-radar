@@ -1,0 +1,11 @@
+{
+  "description": "Track vendor and SaaS renewals, cancel-by dates and unused-seat waste.",
+  "license": "MIT",
+  "name": "renewal-radar",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

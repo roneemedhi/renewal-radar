@@ -45,55 +45,16 @@
 </header>
 
 <main>
+  <div class="status-region">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <button type="button" id="statusDismiss" class="btn status-dismiss" hidden>Dismiss</button>
+  </div>
   <section class="summary" aria-labelledby="summaryHeading">
     <h2 id="summaryHeading" class="sr-only">Summary</h2>
     <div id="summaryBand" class="summary-band"></div>
     <p id="summaryNote" class="summary-note"></p>
   </section>
 
-  <section class="walk panel" aria-labelledby="walkHeading">
-    <div class="walk-head">
-      <h2 id="walkHeading">Explore the renewal orbit</h2>
-      <p class="walk-intro">A 3D walkthrough of your urgency bands. Drag to orbit, tap a station, or use the guided tour. Every value is also written in the panel, so nothing depends on the picture.</p>
-    </div>
-    <div class="walk-grid">
-      <div id="walkStage" class="walk-stage" role="group" aria-label="Renewal orbit stations. Use arrow keys to move between stations, plus and minus to zoom, zero to reset.">
-        <canvas id="walkCanvas" aria-hidden="true"></canvas>
-        <button type="button" class="walk-hotspot" data-station="core" aria-pressed="true"><span class="walk-icon" aria-hidden="true">◎</span><span class="walk-name">Radar core</span><span class="walk-value">0 shown</span></button>
-        <button type="button" class="walk-hotspot band-notice-passed" data-station="overdue" aria-pressed="false"><span class="walk-icon" aria-hidden="true">⛔</span><span class="walk-name">Overdue</span><span class="walk-value">0</span></button>
-        <button type="button" class="walk-hotspot band-act-now" data-station="due-soon" aria-pressed="false"><span class="walk-icon" aria-hidden="true">⚠</span><span class="walk-name">Due soon</span><span class="walk-value">0</span></button>
-        <button type="button" class="walk-hotspot band-watch" data-station="watch" aria-pressed="false"><span class="walk-icon" aria-hidden="true">◐</span><span class="walk-name">Watch</span><span class="walk-value">0</span></button>
-        <button type="button" class="walk-hotspot band-safe" data-station="safe" aria-pressed="false"><span class="walk-icon" aria-hidden="true">●</span><span class="walk-name">Safe</span><span class="walk-value">0</span></button>
-      </div>
-      <div class="walk-panel">
-        <p id="walkPanelTag" class="eyebrow">Every cancel-by date, one orbit</p>
-        <h3 id="walkPanelTitle">◎ Radar core</h3>
-        <p id="walkMetric" class="walk-metric"></p>
-        <p id="walkDetail"></p>
-        <p id="walkBlurb" class="walk-blurb"></p>
-        <p id="walkProgress" class="walk-progress"></p>
-        <div class="walk-bar" aria-hidden="true"><div id="walkBarFill" class="walk-bar-fill"></div></div>
-        <div id="walkMinimap" class="walk-minimap" role="group" aria-label="Orbit minimap">
-          <button type="button" data-map="core" aria-label="Go to Radar core station"></button>
-          <button type="button" data-map="overdue" aria-label="Go to Overdue and notice passed station"></button>
-          <button type="button" data-map="due-soon" aria-label="Go to Due soon station"></button>
-          <button type="button" data-map="watch" aria-label="Go to Watch station"></button>
-          <button type="button" data-map="safe" aria-label="Go to Safe and far future station"></button>
-        </div>
-        <div class="walk-controls">
-          <button type="button" id="walkPrev" class="btn">Previous station</button>
-          <button type="button" id="walkNext" class="btn btn-primary">Next station</button>
-          <button type="button" id="walkTour" class="btn">Restart tour</button>
-          <button type="button" id="walkZoomIn" class="btn" aria-label="Zoom in">Zoom +</button>
-          <button type="button" id="walkZoomOut" class="btn" aria-label="Zoom out">Zoom −</button>
-          <button type="button" id="walkReset" class="btn">Reset view</button>
-          <button type="button" id="walkCalm" class="btn" aria-pressed="false">Calm mode</button>
-        </div>
-        <p id="walkCalmNote" class="walk-calm-note"></p>
-        <p id="walkLive" class="sr-only" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
 
   <div class="layout">
     <section class="panel" aria-labelledby="addHeading">
@@ -239,13 +200,11 @@
   </section>
 </main>
 
-<p id="status" class="status" role="status" aria-live="polite"></p>
 
 <footer>
   <p>© Ronee Medhi · <a href="https://productbyronee.me/">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi/">LinkedIn</a></p>
 </footer>
 
 <script type="module" src="assets/app.js"></script>
-<script src="assets/walkthrough.js" defer></script>
 </body>
 </html>

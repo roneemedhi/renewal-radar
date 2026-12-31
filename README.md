@@ -21,7 +21,6 @@ Renewal Radar is a buyer-side tracker for founders, operations leads and small b
 - Calendar reminder (.ics) for each cancel-by date
 - CSV export and a copyable text summary
 - Light and dark themes, both checked to WCAG AA contrast, remembered in your browser
-- A 3D renewal-orbit walkthrough of the urgency bands, with keyboard controls, a text panel that mirrors every value, and a calm mode for reduced motion
 - Plain-language states for overdue, due-soon, renews-today and far-future dates, and annual costs clamped to 0 to 1,000,000 with the change explained (zero is a free contract, negative amounts become 0)
 
 ## Tech Stack

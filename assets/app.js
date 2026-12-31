@@ -17,13 +17,26 @@ function el(tag, className, text) {
 }
 
 let statusTimer = null;
+function hideStatus() {
+  const status = $("status");
+  status.textContent = "";
+  status.classList.remove("show");
+  $("statusDismiss").hidden = true;
+}
+// The status region is in normal page flow with reserved space, so a
+// message can never overlay summary cards or contract content.
 function showStatus(message) {
   const status = $("status");
   status.textContent = message;
   status.classList.add("show");
+  $("statusDismiss").hidden = false;
   clearTimeout(statusTimer);
-  statusTimer = setTimeout(() => status.classList.remove("show"), 3400);
+  statusTimer = setTimeout(hideStatus, 8000);
 }
+$("statusDismiss").addEventListener("click", () => {
+  clearTimeout(statusTimer);
+  hideStatus();
+});
 
 function save() {
   try {

@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#071426">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23f5b53f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%234cc2ff' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%23ff6b5e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css">
+<script src="assets/theme.js"></script>
 <script src="https://auth.productbyronee.me/admin-check.js" defer></script>
 </head>
 <body>
@@ -37,7 +38,10 @@
     <h1>Renewal Radar</h1>
     <p class="lede">Every contract has a cancel-by date, and it is rarely the renewal date. Put your renewals on the radar, see what auto-renews next, and act while you still can.</p>
   </div>
-  <p id="adminBadge" class="admin-badge" hidden>Admin unlocked, full access</p>
+  <div class="topbar-actions">
+    <p id="adminBadge" class="admin-badge" hidden>Admin unlocked, full access</p>
+    <button type="button" id="themeToggle" class="btn theme-toggle" aria-pressed="false">Light theme</button>
+  </div>
 </header>
 
 <main>
@@ -45,6 +49,50 @@
     <h2 id="summaryHeading" class="sr-only">Summary</h2>
     <div id="summaryBand" class="summary-band"></div>
     <p id="summaryNote" class="summary-note"></p>
+  </section>
+
+  <section class="walk panel" aria-labelledby="walkHeading">
+    <div class="walk-head">
+      <h2 id="walkHeading">Explore the renewal orbit</h2>
+      <p class="walk-intro">A 3D walkthrough of your urgency bands. Drag to orbit, tap a station, or use the guided tour. Every value is also written in the panel, so nothing depends on the picture.</p>
+    </div>
+    <div class="walk-grid">
+      <div id="walkStage" class="walk-stage" role="group" aria-label="Renewal orbit stations. Use arrow keys to move between stations, plus and minus to zoom, zero to reset.">
+        <canvas id="walkCanvas" aria-hidden="true"></canvas>
+        <button type="button" class="walk-hotspot" data-station="core" aria-pressed="true"><span class="walk-icon" aria-hidden="true">◎</span><span class="walk-name">Radar core</span><span class="walk-value">0 shown</span></button>
+        <button type="button" class="walk-hotspot band-notice-passed" data-station="overdue" aria-pressed="false"><span class="walk-icon" aria-hidden="true">⛔</span><span class="walk-name">Overdue</span><span class="walk-value">0</span></button>
+        <button type="button" class="walk-hotspot band-act-now" data-station="due-soon" aria-pressed="false"><span class="walk-icon" aria-hidden="true">⚠</span><span class="walk-name">Due soon</span><span class="walk-value">0</span></button>
+        <button type="button" class="walk-hotspot band-watch" data-station="watch" aria-pressed="false"><span class="walk-icon" aria-hidden="true">◐</span><span class="walk-name">Watch</span><span class="walk-value">0</span></button>
+        <button type="button" class="walk-hotspot band-safe" data-station="safe" aria-pressed="false"><span class="walk-icon" aria-hidden="true">●</span><span class="walk-name">Safe</span><span class="walk-value">0</span></button>
+      </div>
+      <div class="walk-panel">
+        <p id="walkPanelTag" class="eyebrow">Every cancel-by date, one orbit</p>
+        <h3 id="walkPanelTitle">◎ Radar core</h3>
+        <p id="walkMetric" class="walk-metric"></p>
+        <p id="walkDetail"></p>
+        <p id="walkBlurb" class="walk-blurb"></p>
+        <p id="walkProgress" class="walk-progress"></p>
+        <div class="walk-bar" aria-hidden="true"><div id="walkBarFill" class="walk-bar-fill"></div></div>
+        <div id="walkMinimap" class="walk-minimap" role="group" aria-label="Orbit minimap">
+          <button type="button" data-map="core" aria-label="Go to Radar core station"></button>
+          <button type="button" data-map="overdue" aria-label="Go to Overdue and notice passed station"></button>
+          <button type="button" data-map="due-soon" aria-label="Go to Due soon station"></button>
+          <button type="button" data-map="watch" aria-label="Go to Watch station"></button>
+          <button type="button" data-map="safe" aria-label="Go to Safe and far future station"></button>
+        </div>
+        <div class="walk-controls">
+          <button type="button" id="walkPrev" class="btn">Previous station</button>
+          <button type="button" id="walkNext" class="btn btn-primary">Next station</button>
+          <button type="button" id="walkTour" class="btn">Restart tour</button>
+          <button type="button" id="walkZoomIn" class="btn" aria-label="Zoom in">Zoom +</button>
+          <button type="button" id="walkZoomOut" class="btn" aria-label="Zoom out">Zoom −</button>
+          <button type="button" id="walkReset" class="btn">Reset view</button>
+          <button type="button" id="walkCalm" class="btn" aria-pressed="false">Calm mode</button>
+        </div>
+        <p id="walkCalmNote" class="walk-calm-note"></p>
+        <p id="walkLive" class="sr-only" role="status" aria-live="polite"></p>
+      </div>
+    </div>
   </section>
 
   <div class="layout">
@@ -59,7 +107,7 @@
         <div class="field-row">
           <div class="field">
             <label for="annualCost">Annual cost</label>
-            <input id="annualCost" name="annualCost" type="number" min="0" step="any" inputmode="decimal" required>
+            <input id="annualCost" name="annualCost" type="number" min="0" max="1000000" step="any" inputmode="decimal" aria-describedby="hint-annualCost" required>
             <p class="error" id="error-annualCost" hidden></p>
           </div>
           <div class="field field-narrow">
@@ -73,10 +121,11 @@
             <p class="error" id="error-currency" hidden></p>
           </div>
         </div>
+        <p class="hint hint-row" id="hint-annualCost">Annual cost is between 0 and 1,000,000. Zero is fine for a free contract. Negative amounts are set to 0 and amounts above the cap are set to 1,000,000, and the app will tell you when it does.</p>
         <div class="field-row">
           <div class="field">
             <label for="renewalDate">Renewal date</label>
-            <input id="renewalDate" name="renewalDate" type="date" required>
+            <input id="renewalDate" name="renewalDate" type="date" aria-describedby="hint-renewalDate" required>
             <p class="error" id="error-renewalDate" hidden></p>
           </div>
           <div class="field field-narrow">
@@ -85,6 +134,7 @@
             <p class="error" id="error-noticeDays" hidden></p>
           </div>
         </div>
+        <p class="hint hint-row" id="hint-renewalDate">Past renewal dates show as overdue, today shows as renews today, and dates over two years away show as far future.</p>
         <div class="field-row">
           <div class="field">
             <label for="seatsBought">Seats bought</label>
@@ -196,5 +246,6 @@
 </footer>
 
 <script type="module" src="assets/app.js"></script>
+<script src="assets/walkthrough.js" defer></script>
 </body>
 </html>

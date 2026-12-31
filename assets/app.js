@@ -1,6 +1,6 @@
 import {
   todayISO, enrich, summarise, validateContract, buildCsv, buildIcs,
-  emailDraft, summaryText, sampleContracts, bandLabel, formatMoney,
+  emailDraft, summaryText, sampleContracts, bandLabel, formatMoney, clampAmount,
 } from "./logic.js";
 
 const STORAGE_KEY = "renewal-radar-contracts-v1";
@@ -163,6 +163,16 @@ function renderCard(c) {
   }
   card.appendChild(facts);
 
+  const icons = { overdue: "⛔", "notice-passed": "⛔", "due-today": "⚠", "due-soon": "⚠", watch: "◐", safe: "●", "far-future": "●", unknown: "?" };
+  const stateLine = el("p", `state-line state-${c.state.key}`);
+  const icon = el("span", "state-icon", icons[c.state.key] || "●");
+  icon.setAttribute("aria-hidden", "true");
+  stateLine.append(icon, el("strong", "", `${c.state.label}.`), el("span", "", c.state.detail));
+  card.appendChild(stateLine);
+  if (c.amountClamped) {
+    card.appendChild(el("p", "amount-note", `Amount adjusted: ${c.amountNote}. It is shown as ${formatMoney(c.currency, c.annualCost)}.`));
+  }
+
   const actions = el("div", "card-actions");
 
   const decisionField = el("div", "field");
@@ -278,7 +288,7 @@ function onSubmit(event) {
   if ($("seatsBought").value.trim() === "") input.seatsBought = NaN;
   if ($("seatsUsed").value.trim() === "") input.seatsUsed = NaN;
 
-  const { ok, errors } = validateContract(input);
+  const { ok, errors, notes } = validateContract(input);
   showErrors(errors);
   if (!ok) {
     const first = Object.keys(errors)[0];
@@ -286,6 +296,7 @@ function onSubmit(event) {
     showStatus("Please fix the highlighted fields.");
     return;
   }
+  input.annualCost = clampAmount(input.annualCost).value;
   contracts.push({
     id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     ...input,
@@ -299,7 +310,9 @@ function onSubmit(event) {
   $("seatsUsed").value = "10";
   $("autoRenew").checked = true;
   showErrors({});
-  showStatus(`${input.vendor} added to the radar.`);
+  showStatus(notes && notes.length
+    ? `${input.vendor} added to the radar. ${notes.join(" ")}`
+    : `${input.vendor} added to the radar.`);
   $("vendor").focus();
 }
 
@@ -326,6 +339,35 @@ function watchAdmin() {
     }
   });
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+}
+
+function syncThemeToggle() {
+  const toggle = $("themeToggle");
+  if (!toggle) return;
+  const light = document.documentElement.dataset.theme === "light";
+  toggle.setAttribute("aria-pressed", String(light));
+  toggle.textContent = light ? "Dark theme" : "Light theme";
+}
+const themeToggle = $("themeToggle");
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("renewal-radar-theme", next); } catch { /* theme still applies for this visit */ }
+    syncThemeToggle();
+    showStatus(`${next === "light" ? "Light" : "Dark"} theme on.`);
+  });
+  syncThemeToggle();
+  try {
+    matchMedia("(prefers-color-scheme: light)").addEventListener("change", (event) => {
+      let saved = null;
+      try { saved = localStorage.getItem("renewal-radar-theme"); } catch { saved = null; }
+      if (saved !== "light" && saved !== "dark") {
+        document.documentElement.dataset.theme = event.matches ? "light" : "dark";
+        syncThemeToggle();
+      }
+    });
+  } catch { /* older browser, toggle still works */ }
 }
 
 load();
